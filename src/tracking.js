@@ -4,6 +4,7 @@
   const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
   const SMOOTH = 0.5;      // weight of the new reading
   const HOLD_MS = 400;     // keep a lost face this long before reporting null
+  const MIN_FACE = 0.04;   // ignore very small faces far in the background
 
   let landmarker = null;
   let video = null;
@@ -37,7 +38,7 @@
     const fileset = await vision.FilesetResolver.forVisionTasks(VISION_URL + '/wasm');
     const opts = (delegate) => ({
       baseOptions: { modelAssetPath: MODEL_URL, delegate },
-      runningMode: 'VIDEO', numFaces: 2,
+      runningMode: 'VIDEO', numFaces: 5,   // extra faces so bystanders cannot push a player out
     });
     try {
       landmarker = await vision.FaceLandmarker.createFromOptions(fileset, opts('GPU'));
@@ -60,7 +61,11 @@
       lastVideoTime = video.currentTime;
       let res;
       try { res = landmarker.detectForVideo(video, now); } catch (e) { return sides.slice(); }
-      const pts = (res.faceLandmarks || []).map(lm => ({ x: 1 - lm[1].x, y: lm[1].y }));
+      const pts = (res.faceLandmarks || []).map(lm => {
+        let minX = 1, maxX = 0;
+        for (const p of lm) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; }
+        return { x: 1 - lm[1].x, y: lm[1].y, s: maxX - minX };   // s = face width, larger means nearer
+      }).filter(p => p.s >= MIN_FACE);
       const assigned = root.VH.assignFaces(pts);
       assigned.forEach((p, i) => {
         if (p) {

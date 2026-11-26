@@ -82,8 +82,18 @@ async function run() {
   page.on('pageerror', e => errs3.push(e.message));
   await page.goto(URL);
   await page.click('#btn-start');
+  // Leave for a keyboard game before tracking finishes loading: the camera check must not start in the background.
+  await page.click('.topic-card:has-text("Animals")');
+  await page.click('#btn-play-keys');
+  await page.waitForFunction(() => VH.tracking.isReady(), null, { timeout: 60000 });
+  await page.waitForTimeout(500);
+  assert.strictEqual(await page.evaluate(() => !!VH.checkRunning), false, 'camera check loop must not run during a keyboard game');
+  assert.ok(await page.isVisible('#game-canvas'));
+  await page.evaluate(() => VH.endRound());
+  await page.click('#btn-topics');
   await page.click('.topic-card:has-text("Mixed")');
   await page.waitForFunction(() => VH.tracking.isReady() || document.querySelector('#check-msg.error'), null, { timeout: 60000 });
+  assert.strictEqual(await page.evaluate(() => !!VH.checkRunning), true);
   const state = await page.evaluate(() => ({ ready: VH.tracking.isReady(), msg: document.getElementById('check-msg').textContent }));
   console.log('camera case:', state);
   assert.ok(state.ready, 'face tracking should load: ' + state.msg);

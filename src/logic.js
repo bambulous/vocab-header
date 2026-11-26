@@ -8,6 +8,7 @@
   const BALL_R = 0.13;       // radius in half-width units
   const BASE_VY = 0.08;      // half-heights per second
   const VY_STEP = 0.01;
+  const HEAD_R = 0.05;       // head marker radius in half-width units
 
   function createGame(questions, rng) {
     const game = {
@@ -50,9 +51,9 @@
     const t = game.teams[teamIdx];
     if (t.done || game.over) return null;
     const ball = t.balls.find(b => {
-      if (b.burst) return false;
+      if (b.burst || b.y < 0) return false;   // not yet visible below the header
       const dx = b.x - hx, dy = (b.y - hy) * game.aspect;
-      return Math.hypot(dx, dy) < b.r;
+      return Math.hypot(dx, dy) < b.r + HEAD_R;
     });
     if (!ball) return null;
     const q = game.questions[t.qIndex];
@@ -76,11 +77,15 @@
     game.over = game.teams.every(t => t.done);
   }
 
+  /* Pick one face per half. Prefer the largest face (s = face size, nearest to the camera);
+     with equal sizes prefer the outermost face. */
   function assignFaces(points) {
     let left = null, right = null;
+    const size = p => p.s || 0;
     for (const p of points) {
-      if (p.x < 0.5) { if (!left || p.x < left.x) left = p; }
-      else if (!right || p.x > right.x) right = p;
+      if (p.x < 0.5) {
+        if (!left || size(p) > size(left) || (size(p) === size(left) && p.x < left.x)) left = p;
+      } else if (!right || size(p) > size(right) || (size(p) === size(right) && p.x > right.x)) right = p;
     }
     return [left, right];
   }
@@ -96,7 +101,7 @@
     return game.questions.slice(0, n);
   }
 
-  const api = { createGame, spawnBalls, step, hit, assignFaces, winner, seenQuestions, BALL_R };
+  const api = { createGame, spawnBalls, step, hit, assignFaces, winner, seenQuestions, BALL_R, HEAD_R };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root.VH = root.VH || {}, api);
 })(typeof window !== 'undefined' ? window : globalThis);

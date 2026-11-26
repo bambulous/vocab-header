@@ -71,3 +71,17 @@ test('shuffle returns a copy with same items', () => {
   assert.deepStrictEqual([...out].sort(), src);
   assert.deepStrictEqual(src, [1, 2, 3, 4, 5]);
 });
+
+test('each example sentence contains the answer or its stem', () => {
+  for (const q of QUESTIONS) {
+    const stem = q.answer.split(' ')[0].toLowerCase().slice(0, 4);
+    assert.ok(q.example.toLowerCase().includes(stem), `${q.id}: "${q.answer}" not in "${q.example}"`);
+  }
+});
+
+test('answers are unique within a topic', () => {
+  for (const t of TOPICS) {
+    const a = QUESTIONS.filter(q => q.topic === t).map(q => q.answer);
+    assert.strictEqual(new Set(a).size, a.length, t);
+  }
+});

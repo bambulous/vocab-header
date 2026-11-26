@@ -5,7 +5,7 @@ const L = require('../src/logic.js');
 const Q = (id) => ({ id, topic: 'T', type: 'gap', prompt: 'p', answer: 'yes', wrong: ['no1', 'no2'], meaning: 'm', example: 'e', context: 'c' });
 const rng = () => 0.3;
 const newGame = (n = 3) => L.createGame([Q('a'), Q('b'), Q('c')].slice(0, n), rng);
-const ballOf = (g, t, correct) => g.teams[t].balls.find(b => b.correct === correct && !b.burst);
+const ballOf = (g, t, correct) => { const b = g.teams[t].balls.find(x => x.correct === correct && !x.burst); if (b) b.y = 0.5; return b; };
 
 test('createGame starts both teams with 3 balls, 3 hearts, 0 score', () => {
   const g = newGame();
@@ -118,4 +118,24 @@ test('step skips paused teams', () => {
   L.step(g, 0.5, [false, true]);
   assert.strictEqual(g.teams[1].balls[0].y, y0);
   assert.ok(g.teams[0].balls[0].y > y0);
+});
+
+test('balls above the play area cannot be hit', () => {
+  const g = newGame();
+  const b = g.teams[0].balls[0];
+  b.y = -0.05;
+  assert.strictEqual(L.hit(g, 0, b.x, b.y), null);
+});
+
+test('marker touching the ball edge counts as a hit', () => {
+  const g = newGame();
+  g.teams[0].balls.forEach(b => { b.y = 0.5; });
+  const b = g.teams[0].balls[0];
+  assert.ok(L.hit(g, 0, b.x + b.r + L.HEAD_R - 0.01, b.y) !== null);
+});
+
+test('assignFaces prefers the largest (nearest) face in each half', () => {
+  const near = { x: 0.3, y: 0.5, s: 0.2 }, far = { x: 0.1, y: 0.4, s: 0.05 };
+  const right = { x: 0.7, y: 0.5, s: 0.18 };
+  assert.deepStrictEqual(L.assignFaces([far, near, right]), [near, right]);
 });

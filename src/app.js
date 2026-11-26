@@ -13,7 +13,7 @@
   VH.show = function (id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
     document.body.classList.toggle('in-game', id === 'screen-game');
-    if (id !== 'screen-check') cancelAnimationFrame(checkRaf);
+    if (id !== 'screen-check') { cancelAnimationFrame(checkRaf); VH.checkRunning = false; }
   };
 
   function buildTopics() {
@@ -38,10 +38,13 @@
     if (VH.tracking.isReady()) { runCheck(); return; }
     msg.className = 'check-msg';
     msg.textContent = 'Starting camera and face tracking… (allow camera access if Chrome asks)';
+    const onCheck = () => $('screen-check').classList.contains('active');
     VH.tracking.start(video).then(() => {
+      if (!onCheck()) return;   // the teacher already left this screen
       msg.textContent = 'Stand about 2 metres from the camera. Team A on the left, Team B on the right.';
       runCheck();
     }).catch(err => {
+      if (!onCheck()) return;
       msg.className = 'check-msg error';
       msg.textContent = err.message;
       $('btn-play-cam').disabled = true;
@@ -70,6 +73,7 @@
       checkRaf = requestAnimationFrame(tick);
     };
     cancelAnimationFrame(checkRaf);
+    VH.checkRunning = true;
     checkRaf = requestAnimationFrame(tick);
   }
 
