@@ -111,3 +111,11 @@ test('seenQuestions lists questions shown to either team', () => {
   L.hit(g, 0, b.x, b.y);
   assert.deepStrictEqual(L.seenQuestions(g).map(q => q.id), ['a', 'b']);
 });
+
+test('step skips paused teams', () => {
+  const g = newGame();
+  const y0 = g.teams[1].balls[0].y;
+  L.step(g, 0.5, [false, true]);
+  assert.strictEqual(g.teams[1].balls[0].y, y0);
+  assert.ok(g.teams[0].balls[0].y > y0);
+});

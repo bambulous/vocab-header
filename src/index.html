@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocab Header</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<!--INLINE:src/style.css-->
+</head>
+<body>
+<button id="mute" class="icon-btn" title="Sound on/off" aria-label="Sound on/off">🔊</button>
+
+<section id="screen-title" class="screen active">
+  <div class="title-wrap">
+    <div class="logo-balls"><span>A</span><span>B</span><span>C</span></div>
+    <h1>Vocab Header</h1>
+    <p class="tagline">Head the ball with the right word!</p>
+    <ol class="how">
+      <li>Each team sends one player to stand in front of the camera.</li>
+      <li><b class="team-a">Team A</b> stands on the left. <b class="team-b">Team B</b> stands on the right.</li>
+      <li>Read the question. Move your head to hit the ball with the right answer.</li>
+      <li>Right answer: <b>+10 points</b>. Wrong answer: <b>lose a heart ♥</b>.</li>
+    </ol>
+    <button id="btn-start" class="big-btn">Start ▶</button>
+  </div>
+</section>
+
+<section id="screen-topic" class="screen">
+  <h2>Choose a topic</h2>
+  <div id="topic-grid" class="topic-grid"></div>
+</section>
+
+<section id="screen-check" class="screen">
+  <h2>Camera check: <span id="check-topic"></span></h2>
+  <div class="check-stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="check-canvas"></canvas>
+    <div class="check-label left" id="check-a">Team A: step into view</div>
+    <div class="check-label right" id="check-b">Team B: step into view</div>
+  </div>
+  <p id="check-msg" class="check-msg">Starting camera…</p>
+  <div class="row">
+    <button id="btn-back-topic" class="mid-btn ghost">◀ Topics</button>
+    <button id="btn-play-cam" class="big-btn" disabled>Play with camera</button>
+    <button id="btn-play-keys" class="mid-btn">Play with keyboard</button>
+  </div>
+  <p class="hint">Keyboard: Team A uses <kbd>A</kbd> <kbd>D</kbd>. Team B uses <kbd>←</kbd> <kbd>→</kbd>.</p>
+</section>
+
+<section id="screen-game" class="screen">
+  <canvas id="game-canvas"></canvas>
+  <button id="btn-quit" class="icon-btn quit" title="End round" aria-label="End round">✕</button>
+</section>
+
+<section id="screen-summary" class="screen">
+  <div class="summary-head">
+    <h2 id="sum-winner"></h2>
+    <div class="sum-scores">
+      <div class="sum-team a"><span>Team A</span><b id="sum-a">0</b></div>
+      <div class="sum-team b"><span>Team B</span><b id="sum-b">0</b></div>
+    </div>
+  </div>
+  <h3>Words in this round</h3>
+  <div id="word-cards" class="word-cards"></div>
+  <div class="row">
+    <button id="btn-again" class="big-btn">Play again ↻</button>
+    <button id="btn-topics" class="mid-btn">Choose topic</button>
+  </div>
+</section>
+
+<!--INLINE:src/questions.js-->
+<!--INLINE:src/select.js-->
+<!--INLINE:src/logic.js-->
+<!--INLINE:src/sound.js-->
+<!--INLINE:src/tracking.js-->
+<!--INLINE:src/game.js-->
+<!--INLINE:src/summary.js-->
+<!--INLINE:src/app.js-->
+</body>
+</html>

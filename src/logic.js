@@ -37,9 +37,9 @@
     }));
   }
 
-  function step(game, dt) {
+  function step(game, dt, paused) {
     game.teams.forEach((t, i) => {
-      if (t.done) return;
+      if (t.done || (paused && paused[i])) return;
       const live = t.balls.filter(b => !b.burst);
       live.forEach(b => { b.y += b.vy * dt; });
       if (live.every(b => b.y > 1.1)) spawnBalls(game, i);
