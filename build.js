@@ -10,4 +10,5 @@ const out = tpl.replace(/<!--INLINE:([^>]+)-->/g, (_, file) => {
 });
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/vocab-header.html'), out);
+fs.writeFileSync(path.join(root, 'dist/index.html'), out);   // home page for web hosting
 console.log('Built dist/vocab-header.html', (out.length / 1024).toFixed(1) + ' KB');
